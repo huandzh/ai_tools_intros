@@ -97,7 +97,7 @@ img, .image-container {
         --title-size: clamp(1.1rem, 4vw, 2rem);
         --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
     }
-    .nav-dots, .keyboard-hint, .decorative { display: none; }
+    .nav-dots, .decorative { display: none; }
 }
 @media (max-height: 500px) {
     :root {
@@ -306,12 +306,6 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
     transition: background 0.3s ease;
 }
 .nav-dot.active { background: var(--text-primary); }
-.keyboard-hint {
-    position: fixed; bottom: clamp(1rem, 3vh, 2rem); right: clamp(1rem, 2vw, 2rem);
-    font-size: var(--small-size); color: var(--text-muted); z-index: 100;
-    letter-spacing: 0.05em;
-}
-
 /* ===========================================
    INLINE EDITING
    =========================================== */
@@ -360,8 +354,7 @@ body:hover .edit-toggle { opacity: 0.4; pointer-events: auto; }
 <body class="edit-mode">
 
 <div class="progress-bar" id="progressBar" style="width: 100%;"></div>
-<nav class="nav-dots" id="navDots"><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot"></div><div class="nav-dot active"></div></nav>
-<div class="keyboard-hint">← → 导航</div>
+<nav class="nav-dots" id="navDots"></nav>
 <button class="edit-toggle is-active" id="editToggle" title="按 E 键切换编辑模式">退出编辑</button>
 <button class="edit-export" id="editExport" title="导出编辑后的 HTML">导出</button>
 <div class="save-toast" id="saveToast">已导出</div>
@@ -737,7 +730,8 @@ claude auth login</div>
                 <strong>资源</strong><br>
                 <a href="https://opencode.ai" style="color:var(--text-primary);">opencode.ai</a><br>
                 <a href="https://docs.anthropic.com/en/docs/claude-code/overview" style="color:var(--text-primary);">Claude Code 文档</a><br>
-                <a href="https://www.warp.dev" style="color:var(--text-primary);">warp.dev</a><br><br>
+                <a href="https://www.warp.dev" style="color:var(--text-primary);">warp.dev</a><br>
+                 <a href="https://github.com/huandzh/ai_tools_intros" style="color:var(--text-primary);">GitHub 仓库</a><br><br>
                 <strong>安装命令</strong><br>
                 <code style="font-size:clamp(0.5rem,0.75vw,0.65rem);">winget install Warp.Warp</code><br>
                 <code style="font-size:clamp(0.5rem,0.75vw,0.65rem);">npm install -g opencode-ai</code><br>
