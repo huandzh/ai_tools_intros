@@ -1,0 +1,928 @@
+﻿<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Agent CLI 工具入门</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (VINTAGE EDITORIAL)
+   =========================================== */
+:root {
+    --bg-cream: #f5f3ee;
+    --text-primary: #1a1a1a;
+    --text-secondary: #555;
+    --text-muted: rgba(26,26,26,0.3);
+    --accent-warm: #e8d4c0;
+    --accent-line: rgba(26,26,26,0.06);
+    --border-light: rgba(26,26,26,0.1);
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Work Sans', sans-serif;
+    --title-size: clamp(1.8rem, 5.5vw, 4rem);
+    --h2-size: clamp(1.2rem, 3vw, 2.2rem);
+    --h3-size: clamp(0.95rem, 2vw, 1.5rem);
+    --body-size: clamp(0.75rem, 1.2vw, 1rem);
+    --small-size: clamp(0.6rem, 0.9vw, 0.8rem);
+    --slide-padding: clamp(1.2rem, 4vw, 4rem);
+    --content-gap: clamp(0.6rem, 2vw, 2rem);
+    --element-gap: clamp(0.3rem, 1vw, 1rem);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-normal: 0.6s;
+}
+
+/* ===========================================
+   BASE STYLES
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   VIEWPORT FITTING: MANDATORY BASE STYLES
+   =========================================== */
+html, body { height: 100%; overflow-x: hidden; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+.slide {
+    width: 100vw; height: 100vh; height: 100dvh;
+    overflow: hidden; scroll-snap-align: start;
+    display: flex; flex-direction: column; position: relative;
+}
+
+.slide-content {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; max-height: 100%;
+    overflow: hidden; padding: var(--slide-padding);
+}
+
+:root {
+    --title-size: clamp(1.5rem, 5vw, 4rem);
+    --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+    --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+    --small-size: clamp(0.65rem, 1vw, 0.875rem);
+    --slide-padding: clamp(1rem, 4vw, 4rem);
+    --content-gap: clamp(0.5rem, 2vw, 2rem);
+    --element-gap: clamp(0.25rem, 1vw, 1rem);
+}
+
+.card, .container, .content-box {
+    max-width: min(90vw, 1000px);
+    max-height: min(80vh, 700px);
+}
+
+.feature-list, .bullet-list { gap: clamp(0.4rem, 1vh, 1rem); }
+.feature-list li, .bullet-list li { font-size: var(--body-size); line-height: 1.4; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+img, .image-container {
+    max-width: 100%; max-height: min(50vh, 400px); object-fit: contain;
+}
+
+@media (max-height: 700px) {
+    :root {
+        --slide-padding: clamp(0.75rem, 3vw, 2rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+        --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+        --h2-size: clamp(1rem, 3vw, 1.75rem);
+    }
+}
+@media (max-height: 600px) {
+    :root {
+        --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+        --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+        --title-size: clamp(1.1rem, 4vw, 2rem);
+        --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    }
+    .nav-dots, .decorative { display: none; }
+}
+@media (max-height: 500px) {
+    :root {
+        --slide-padding: clamp(0.4rem, 2vw, 1rem);
+        --title-size: clamp(1rem, 3.5vw, 1.5rem);
+        --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+        --body-size: clamp(0.65rem, 1vw, 0.85rem);
+    }
+}
+@media (max-width: 600px) {
+    :root { --title-size: clamp(1.25rem, 7vw, 2.5rem); }
+    .grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+    html { scroll-behavior: auto; }
+}
+
+/* ===========================================
+   VINTAGE EDITORIAL — THEME STYLES
+   =========================================== */
+body { font-family: var(--font-body); color: var(--text-primary); background: var(--bg-cream); }
+.slide { background: var(--bg-cream); }
+
+/* === GEOMETRIC DECORATIONS === */
+.geo-circle {
+    position: absolute; border: 2px solid var(--accent-line); border-radius: 50%; pointer-events: none;
+}
+.geo-dot {
+    position: absolute; border-radius: 50%; background: var(--accent-line); pointer-events: none;
+}
+.geo-line {
+    position: absolute; height: 2px; background: var(--accent-line); pointer-events: none;
+}
+
+/* === EDITORIAL HEADINGS === */
+.main-title {
+    font-family: var(--font-display); font-weight: 900;
+    font-size: var(--title-size); line-height: 1.05; color: var(--text-primary);
+}
+.section-label {
+    font-size: var(--small-size); letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: clamp(0.5rem, 1.5vw, 2rem);
+}
+.subtitle {
+    font-size: var(--body-size); color: var(--text-secondary);
+    line-height: 1.7; max-width: min(85vw, 600px);
+}
+.body-text {
+    font-size: var(--body-size); color: var(--text-secondary); line-height: 1.6;
+}
+
+/* === BOLD BORDERED BOX === */
+.border-box {
+    display: inline-block; padding: clamp(0.4rem, 0.8vw, 0.7rem) clamp(0.7rem, 1.2vw, 1.2rem);
+    border: 2px solid var(--border-light); font-size: var(--small-size);
+    letter-spacing: 0.1em; color: var(--text-muted);
+}
+
+/* === EDITORIAL BULLET LIST === */
+.editorial-list {
+    list-style: none; display: flex; flex-direction: column;
+    gap: clamp(0.5rem, 1.5vh, 1rem); max-width: min(85vw, 800px);
+}
+.editorial-list li {
+    font-size: var(--body-size); line-height: 1.5; color: var(--text-primary);
+    padding-left: clamp(1rem, 2vw, 2rem); position: relative;
+}
+.editorial-list li::before {
+    content: ""; position: absolute; left: 0; top: clamp(0.4em, 0.5em, 0.6em);
+    width: clamp(5px, 0.5vw, 8px); height: clamp(5px, 0.5vw, 8px);
+    border: 1.5px solid var(--text-muted); border-radius: 50%;
+}
+
+/* === COMPACT TABLE === */
+.compact-table {
+    width: 100%; max-width: min(90vw, 800px); font-size: var(--body-size);
+    border-collapse: collapse;
+}
+.compact-table td {
+    padding: clamp(0.25rem, 0.5vh, 0.5rem) clamp(0.5rem, 1vw, 1rem);
+    border-bottom: 1px solid var(--accent-line); vertical-align: top;
+    line-height: 1.5;
+}
+.compact-table td:first-child {
+    font-weight: 600; width: clamp(70px, 20%, 160px); white-space: nowrap; color: var(--text-primary);
+}
+.compact-table td:last-child { color: var(--text-secondary); }
+
+/* === CODE BLOCK === */
+.code-block {
+    background: rgba(26,26,26,0.03); border: 1px solid var(--accent-line);
+    border-radius: 4px; padding: clamp(0.5rem, 1vw, 1rem);
+    font-family: monospace; font-size: clamp(0.6rem, 1vw, 0.8rem);
+    line-height: 1.6; color: var(--text-primary); max-width: min(85vw, 750px);
+    overflow-x: auto;
+}
+
+/* === COMPARISON SPLIT === */
+.compare-row {
+    display: flex; gap: clamp(0.5rem, 1.5vw, 1.5rem);
+    width: 100%; max-width: min(90vw, 800px);
+}
+.compare-col {
+    flex: 1; background: rgba(255,255,255,0.4); border: 1px solid var(--accent-line);
+    border-radius: 4px; padding: clamp(0.5rem, 1vw, 1rem);
+    display: flex; flex-direction: column; gap: clamp(0.2rem, 0.4vw, 0.4rem);
+}
+.compare-col h3 { font-family: var(--font-display); font-weight: 700; font-size: var(--h3-size); margin-bottom: clamp(0.2rem, 0.5vw, 0.5rem); }
+.compare-col p { font-size: var(--small-size); color: var(--text-secondary); line-height: 1.5; }
+.compare-col .tag { display: inline-block; font-size: clamp(0.5rem, 0.7vw, 0.65rem);
+    padding: clamp(0.1rem, 0.2vw, 0.2rem) clamp(0.3rem, 0.5vw, 0.5rem);
+    background: var(--accent-warm); border-radius: 2px; margin-bottom: clamp(0.2rem, 0.3vw, 0.3rem); align-self: flex-start; }
+.compare-col.open { border-left: 3px solid var(--text-primary); }
+.compare-col.claude { border-left: 3px solid var(--border-light); }
+
+@media (max-width: 600px) { .compare-row { flex-direction: column; } }
+
+/* === SCENARIO GRID === */
+.s-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(0.5rem, 1.2vw, 1.2rem);
+    width: 100%; max-width: min(90vw, 750px);
+}
+.s-card {
+    background: rgba(255,255,255,0.4); border: 1px solid var(--accent-line);
+    border-radius: 4px; padding: clamp(0.5rem, 1vw, 1rem);
+    display: flex; flex-direction: column; gap: clamp(0.2rem, 0.4vw, 0.5rem);
+}
+.s-card .s-num {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(0.6rem, 0.9vw, 0.8rem); color: var(--text-muted);
+}
+.s-card .s-title { font-weight: 600; font-size: var(--body-size); }
+.s-card .s-desc { font-size: var(--small-size); color: var(--text-secondary); line-height: 1.5; }
+@media(max-width:600px){ .s-grid { grid-template-columns: 1fr; } }
+
+/* === TWO COLUMN LAYOUT === */
+.two-col {
+    display: flex; gap: clamp(1rem, 3vw, 3rem);
+    width: 100%; max-width: min(90vw, 850px); align-items: flex-start;
+}
+.two-col .col { flex: 1; }
+@media(max-width:600px){ .two-col { flex-direction: column; } }
+
+/* === QUOTE STYLE === */
+.pull-quote {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: calc(var(--h2-size) * 0.85); line-height: 1.2;
+    color: var(--text-primary); padding: clamp(0.5rem, 1vw, 1rem) 0;
+    max-width: min(80vw, 600px);
+}
+.pull-quote .attribution {
+    font-family: var(--font-body); font-weight: 400;
+    font-size: var(--small-size); color: var(--text-muted);
+    display: block; margin-top: clamp(0.3rem, 0.8vw, 0.8rem);
+}
+
+/* === DENSE TABLE (for comparison page) === */
+.dense-table {
+    width: 100%; max-width: min(90vw, 800px);
+    font-size: clamp(0.6rem, 1vw, 0.85rem); border-collapse: collapse;
+}
+.dense-table td {
+    padding: clamp(0.2rem, 0.4vh, 0.4rem) clamp(0.4rem, 0.8vw, 0.8rem);
+    border-bottom: 1px solid var(--accent-line); vertical-align: top; line-height: 1.4;
+}
+.dense-table td:first-child {
+    font-weight: 600; width: clamp(60px, 18%, 130px); color: var(--text-primary);
+}
+.dense-table .v-open { color: var(--text-primary); }
+.dense-table .v-claude { color: var(--text-secondary); }
+
+/* === ANIMATIONS === */
+.reveal {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.slide.visible .reveal-d1 { transition-delay: 0.1s; }
+.slide.visible .reveal-d2 { transition-delay: 0.2s; }
+.slide.visible .reveal-d3 { transition-delay: 0.3s; }
+.slide.visible .reveal-d4 { transition-delay: 0.4s; }
+.slide.visible .reveal-d5 { transition-delay: 0.5s; }
+.slide.visible .reveal-d6 { transition-delay: 0.6s; }
+.slide.visible .reveal-d7 { transition-delay: 0.7s; }
+
+/* === NAVIGATION === */
+.progress-bar {
+    position: fixed; top: 0; left: 0; height: clamp(2px, 0.3vh, 4px);
+    background: var(--text-primary); z-index: 1000;
+    transition: width 0.3s ease;
+}
+.nav-dots {
+    position: fixed; bottom: clamp(1rem, 3vh, 2rem); left: 50%; transform: translateX(-50%);
+    display: flex; gap: clamp(6px, 0.8vw, 10px); z-index: 100; padding: clamp(4px, 0.5vw, 8px);
+}
+.nav-dot {
+    width: clamp(6px, 0.7vw, 10px); height: clamp(6px, 0.7vw, 10px);
+    border-radius: 50%; background: var(--accent-line); cursor: pointer;
+    transition: background 0.3s ease;
+}
+.nav-dot.active { background: var(--text-primary); }
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+ .edit-bar {
+    position: fixed; top: clamp(0.5rem, 1.5vh, 1rem); left: clamp(0.5rem, 1.5vw, 1rem);
+    z-index: 200; display: flex; gap: 0.35rem; opacity: 0;
+    transition: opacity 0.3s var(--ease-out-expo);
+}
+.edit-bar:hover { opacity: 1; }
+
+.edit-toggle {
+    display: flex; align-items: center; gap: 0.35rem;
+    font-family: var(--font-body); font-size: var(--small-size);
+    background: var(--text-primary); color: var(--bg-cream);
+    border: none; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer;
+}
+.edit-toggle.is-active { background: #b33; }
+.edit-toggle::before { content: '✎'; font-size: 1.1em; }
+
+.edit-mode [contenteditable] {
+    outline: none; cursor: text; border-radius: 2px; transition: background 0.2s;
+}
+.edit-mode [contenteditable]:hover { background: rgba(0,0,0,0.03); }
+.edit-mode [contenteditable]:focus { background: rgba(255,255,255,0.5); box-shadow: 0 0 0 1px var(--accent-warm); }
+.edit-mode .slide { cursor: default; }
+
+.save-toast {
+    position: fixed; bottom: clamp(3rem, 8vh, 5rem); left: 50%; transform: translateX(-50%);
+    z-index: 300; background: var(--text-primary); color: var(--bg-cream);
+    font-family: var(--font-body); font-size: var(--small-size);
+    padding: 0.4rem 1rem; border-radius: 4px; opacity: 0;
+    transition: opacity 0.3s var(--ease-out-expo); pointer-events: none;
+}
+.save-toast.show { opacity: 1; }
+
+.edit-export {
+    font-family: var(--font-body); font-size: var(--small-size);
+    background: var(--text-primary); color: var(--bg-cream);
+    border: none; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer;
+}
+.edit-export:hover { opacity: 0.8; }
+</style>
+</head>
+<body class="edit-mode">
+
+<div class="progress-bar" id="progressBar" style="width: 100%;"></div>
+<nav class="nav-dots" id="navDots"></nav>
+<div class="edit-bar" id="editBar">
+  <button class="edit-toggle is-active" id="editToggle" title="按 E 键切换编辑模式">退出编辑</button>
+  <button class="edit-export" id="editExport" title="导出编辑后的 HTML">导出</button>
+</div>
+<div class="save-toast" id="saveToast">已导出</div>
+
+<!-- ===========================================
+     SLIDE 1: TITLE
+     =========================================== -->
+<section class="slide">
+    <div class="geo-circle" style="top:clamp(1.5rem,4vw,4rem);right:clamp(1.5rem,4vw,4rem);width:clamp(60px,12vw,140px);height:clamp(60px,12vw,140px);"></div>
+    <div class="geo-dot" style="top:clamp(2.5rem,5vw,5rem);right:clamp(2.5rem,6vw,6rem);width:clamp(8px,1vw,12px);height:clamp(8px,1vw,12px);"></div>
+    <div class="geo-line" style="bottom:clamp(3rem,6vw,6rem);left:clamp(2rem,4vw,4rem);width:clamp(60px,15vw,200px);"></div>
+    <div class="geo-dot" style="bottom:clamp(3rem,6vw,6rem);left:calc(clamp(2rem,4vw,4rem) + clamp(60px,15vw,200px) + clamp(0.5rem,1vw,1rem));width:clamp(6px,0.8vw,10px);height:clamp(6px,0.8vw,10px);"></div>
+    <div class="slide-content" style="align-items:center;text-align:center;">
+        <p class="section-label reveal-d1" style="margin-bottom:clamp(0.75rem,2vw,2.5rem);" data-editable="true" contenteditable="true">Intros</p>
+        <h1 class="main-title reveal-d2" style="margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">Agent CLI<br>工具入门</h1>
+        <p class="subtitle reveal-d3" data-editable="true" contenteditable="true">10 分钟 + 演示</p>
+        <div class="geo-line reveal-d4" style="margin-top:clamp(2rem,4vw,4rem);width:clamp(30px,6vw,60px);margin-left:auto;margin-right:auto;"></div>
+    </div>
+    <div class="border-box reveal-d4" style="position:absolute;bottom:clamp(2rem,5vw,5rem);right:clamp(2rem,4vw,4rem);">Warp · Claude Code · OpenCode</div>
+</section>
+
+<!-- ===========================================
+     SLIDE 2: WHY CLI — CORE LOGIC
+     =========================================== -->
+<section class="slide">
+    <div class="geo-circle" style="top:-5%;right:-3%;width:clamp(100px,20vw,250px);height:clamp(100px,20vw,250px);"></div>
+    <div class="slide-content" style="justify-content:center;">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 1</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(1rem,2.5vw,3rem);" data-editable="true" contenteditable="true">为什么要用 CLI？</h2>
+        <ul class="editorial-list">
+            <li class="reveal-d2" data-editable="true" contenteditable="true"><strong>AI 高速迭代，CLI 是供给侧青睐的选择</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">模型厂AI 应用更新，往往先推送到CLI上</span></li>
+            <li class="reveal-d3" data-editable="true" contenteditable="true"><strong>人输出的带宽有限</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">语言和画图的信息密度 &gt; 鼠标点击。连续操作GUI很难成为 AI agent 的有效输入</span></li>
+            <li class="reveal-d4" data-editable="true" contenteditable="true"><strong>（玩笑）</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">等 AI 再进化一轮，UI 又回到图形界面——人只需要点点点，然后背锅</span></li>
+        </ul>
+        <div class="pull-quote reveal-d5" style="margin-top:clamp(0.75rem,1.5vw,2rem);font-size:calc(var(--body-size) * 1.1);">
+            使用 CLI 不是技术选择，而是效率选择。
+        </div>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 3: GUI vs CLI+AI DEMO
+     =========================================== -->
+<section class="slide">
+    <div class="geo-line" style="top:clamp(3rem,6vw,6rem);right:clamp(2rem,4vw,4rem);width:clamp(40px,8vw,100px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 1 · 演示对比</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.5rem,1.2vw,1.5rem);" data-editable="true" contenteditable="true">GUI vs CLI + AI</h2>
+        <style>
+        .compare-duo {
+            display: flex; flex-direction: column;
+            gap: clamp(0.3rem, 0.8vw, 0.8rem);
+            width: 100%; max-width: min(90vw, 800px);
+        }
+        .compare-duo .row {
+            display: flex; gap: 0;
+            border-bottom: 1px solid var(--accent-line);
+            padding: clamp(0.3rem, 0.6vh, 0.6rem) 0;
+            align-items: center;
+        }
+        .compare-duo .task {
+            width: clamp(60px, 16%, 120px);
+            font-weight: 600; font-size: var(--body-size);
+            color: var(--text-primary); flex-shrink: 0;
+        }
+        .compare-duo .gui-side {
+            flex: 1; padding: clamp(0.2rem, 0.4vw, 0.4rem) clamp(0.4rem, 1vw, 1rem);
+            font-size: var(--small-size); color: var(--text-muted);
+            line-height: 1.5; border-right: 1px solid var(--accent-line);
+            min-width: 0;
+        }
+        .compare-duo .cli-side {
+            flex: 1; padding: clamp(0.2rem, 0.4vw, 0.4rem) clamp(0.4rem, 1vw, 1rem);
+            font-size: var(--body-size); color: var(--text-primary);
+            line-height: 1.5; font-family: monospace;
+            background: rgba(26,26,26,0.02);
+            min-width: 0;
+        }
+        .compare-duo .gui-label,
+        .compare-duo .cli-label {
+            font-family: var(--font-body);
+            font-size: clamp(0.5rem, 0.7vw, 0.65rem);
+            letter-spacing: 0.1em; text-transform: uppercase;
+            display: block; margin-bottom: clamp(0.1rem, 0.2vw, 0.25rem);
+        }
+        .compare-duo .gui-label { color: var(--text-muted); }
+        .compare-duo .cli-label { color: var(--text-primary); font-weight: 600; }
+        .vs-badge {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(0.5rem, 0.7vw, 0.65rem);
+            color: var(--text-muted); background: var(--bg-cream);
+            padding: 0 clamp(0.2rem, 0.3vw, 0.3rem);
+            z-index: 1;
+        }
+        @media(max-width:600px) {
+            .compare-duo .row { flex-wrap: wrap; }
+            .compare-duo .task { width: 100%; margin-bottom: clamp(0.2rem, 0.3vw, 0.3rem); }
+            .compare-duo .gui-side { border-right: none; border-bottom: 1px solid var(--accent-line); }
+        }
+        </style>
+        <div class="compare-duo reveal-d3">
+            <div class="row" style="border-bottom-width:2px;padding-bottom:clamp(0.2rem,0.4vw,0.4rem);">
+                <div class="task"></div>
+                <div class="gui-side" style="font-weight:600;color:var(--text-muted);font-size:var(--small-size);text-transform:uppercase;letter-spacing:0.1em;">GUI 方式</div>
+                <div class="cli-side" style="font-weight:600;font-size:var(--small-size);text-transform:uppercase;letter-spacing:0.1em;">CLI + AI 方式</div>
+            </div>
+            <div class="row">
+                <div class="task">抓取网页</div>
+                <div class="gui-side"><span class="gui-label">打开 → 复制 → 贴 Excel → 分列</span></div>
+                <div class="cli-side"><span class="cli-label">claude "把网页内容抓下来转成 CSV"</span></div>
+            </div>
+            <div class="row">
+                <div class="task">合并报表</div>
+                <div class="gui-side"><span class="gui-label">逐个打开 → 复制 → 粘贴 → 保存</span></div>
+                <div class="cli-side"><span class="cli-label">opencode run "合并 ./reports 下所有 xlsx 文件"</span></div>
+            </div>
+            <div class="row">
+                <div class="task">筛选发送</div>
+                <div class="gui-side"><span class="gui-label">Excel 筛选 → 另存 → 邮箱 → 附件</span></div>
+                <div class="cli-side"><span class="cli-label">claude "筛选销售额超过 10000 的记录，保存并邮件发送"</span></div>
+            </div>
+        </div>
+        <p class="body-text reveal-d4" style="font-size:var(--small-size);color:var(--text-muted);margin-top:clamp(0.3rem,0.6vw,0.6rem);" data-editable="true" contenteditable="true">GUI 需要 4-5 个步骤，CLI + AI 一条指令搞定</p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 4: WHAT IS A TERMINAL?
+     =========================================== -->
+<section class="slide">
+    <div class="geo-dot" style="top:clamp(2rem,4vw,4rem);left:clamp(2rem,4vw,4rem);width:clamp(10px,1.2vw,16px);height:clamp(10px,1.2vw,16px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 2</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,2vw,2.5rem);" data-editable="true" contenteditable="true">什么是终端？</h2>
+        <div class="two-col">
+            <div class="col">
+                <p class="body-text reveal-d3" style="margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">
+                    终端（Terminal）是跟计算机对话的<strong>"文字窗口"</strong>——
+                </p>
+                <ul class="editorial-list reveal-d4">
+                    <li data-editable="true" contenteditable="true">你在里面<strong>打字</strong>，计算机<strong>回答文字</strong></li>
+                    <li data-editable="true" contenteditable="true">没有按钮、没有菜单、没有鼠标</li>
+                    <li data-editable="true" contenteditable="true">一切靠<strong>命令</strong>（Command）</li>
+                </ul>
+            </div>
+            <div class="col reveal-d5" style="background:rgba(255,255,255,0.3);border:1px solid var(--accent-line);border-radius:4px;padding:clamp(0.5rem,1vw,1rem);font-family:monospace;font-size:clamp(0.55rem,0.9vw,0.75rem);line-height:1.8;">
+                <span style="color:var(--text-muted);">$ </span><span style="color:var(--text-primary);">ls -la *.csv</span><br>
+                <span style="color:var(--text-muted);">-rw-rw-rw- 1 user 1024 Jun 5 sales.csv</span><br>
+                <span style="color:var(--text-muted);">-rw-rw-rw- 1 user 2048 Jun 5 report.csv</span><br>
+                <span style="color:var(--text-muted);">$</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 5: TUI TOOLS
+     =========================================== -->
+<section class="slide">
+    <div class="geo-circle" style="bottom:-10%;left:-5%;width:clamp(100px,20vw,250px);height:clamp(100px,20vw,250px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 2 · TUI</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">什么是 TUI 工具？</h2>
+        <p class="body-text reveal-d3" style="margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">
+            TUI（Terminal UI）——用键盘操作，比 GUI 快，比纯 CLI 直观：
+        </p>
+        <table class="compact-table reveal-d4" style="margin-bottom:clamp(0.5rem,1.2vw,1.5rem);">
+            <tbody><tr><td data-editable="true" contenteditable="true"><code>lazygit</code></td><td data-editable="true" contenteditable="true">Git 可视化操作 · 类比 SourceTree</td></tr>
+            <tr><td data-editable="true" contenteditable="true"><code>btop</code></td><td data-editable="true" contenteditable="true">系统资源监控 · 类比任务管理器</td></tr>
+            <tr><td data-editable="true" contenteditable="true"><code>yazi</code> / <code>nnn</code></td><td data-editable="true" contenteditable="true">文件管理 · 类比资源管理器</td></tr>
+            <tr><td data-editable="true" contenteditable="true"><code>fzf</code></td><td data-editable="true" contenteditable="true">模糊搜索 · 类比全局搜索</td></tr>
+        </tbody></table>
+        <p class="body-text reveal-d5" style="font-size:var(--body-size);font-weight:500;" data-editable="true" contenteditable="true">
+            <strong>关键</strong>：Claude Code 和 OpenCode 本身就是 TUI 工具——既是终端里的应用，也帮你操作终端里的其他工具。
+        </p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 6: WARP
+     =========================================== -->
+<section class="slide">
+    <div class="geo-line" style="top:clamp(2rem,5vw,5rem);left:clamp(1.5rem,3vw,3rem);width:clamp(30px,5vw,60px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 2 · 推荐终端</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">Warp</h2>
+        <p class="body-text reveal-d3" style="margin-bottom:clamp(0.5rem,1.2vw,1.5rem);" data-editable="true" contenteditable="true">
+            现代化终端模拟器，Rust 编写，开源（AGPL v3）。用它跑 Claude Code / OpenCode 体验最好。
+        </p>
+        <table class="compact-table reveal-d4" style="margin-bottom:clamp(0.3rem,0.8vw,0.8rem);">
+            <tbody><tr><td data-editable="true" contenteditable="true">🔥 Blocks</td><td data-editable="true" contenteditable="true">命令和输出自动打包成块，可折叠/搜索/分享——跑 agent 时输出很长，这功能救命</td></tr>
+            <tr><td data-editable="true" contenteditable="true">GPU 渲染</td><td data-editable="true" contenteditable="true">大输出不掉帧，agent 日志再多也不卡</td></tr>
+            <tr><td data-editable="true" contenteditable="true">多行输入编辑</td><td data-editable="true" contenteditable="true">像编辑器一样选中/复制/粘贴自然语言指令</td></tr>
+            <tr><td data-editable="true" contenteditable="true">跨平台</td><td data-editable="true" contenteditable="true">macOS / Linux / Windows 全支持</td></tr>
+        </tbody></table>
+        <p class="body-text reveal-d5" style="font-size:var(--small-size);color:var(--text-muted);margin-top:clamp(0.2rem,0.5vw,0.5rem);" data-editable="true" contenteditable="true">
+            Warp AI（需登录账号，免费版有限额）提供命令建议和错误修复，但非必需。
+        </p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 7: SELECTION ADVICE
+     =========================================== -->
+<section class="slide">
+    <div class="geo-dot" style="bottom:clamp(2rem,4vw,4rem);left:clamp(2rem,4vw,4rem);width:clamp(8px,1vw,12px);height:clamp(8px,1vw,12px);"></div>
+    <div class="slide-content" style="justify-content:center;">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 3 · 选择</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(1rem,2.5vw,3rem);" data-editable="true" contenteditable="true">选哪个？</h2>
+        <div class="compare-row">
+            <div class="compare-col open">
+                <span class="tag" style="background:var(--text-primary);color:var(--bg-cream);" data-editable="true" contenteditable="true">推荐给新手</span>
+                <h3 data-editable="true" contenteditable="true">OpenCode</h3>
+                <p data-editable="true" contenteditable="true">零配置启动，内置免费模型</p>
+                <p data-editable="true" contenteditable="true">支持 75+ 模型提供商</p>
+                <p data-editable="true" contenteditable="true">开源 MIT，社区活跃</p>
+            </div>
+            <div class="compare-col claude">
+                <span class="tag" data-editable="true" contenteditable="true">适合有经验的用户</span>
+                <h3 data-editable="true" contenteditable="true">Claude Code</h3>
+                <p data-editable="true" contenteditable="true">Anthropic 官方出品的 agent</p>
+                <p data-editable="true" contenteditable="true">最强 Claude 模型直接调用</p>
+                <p data-editable="true" contenteditable="true">闭源，需订阅或 API 密钥（也支持符合Claude格式的第三方模型）</p>
+            </div>
+        </div>
+        <p class="body-text reveal-d5" style="margin-top:clamp(0.75rem,1.5vw,2rem);font-size:var(--body-size);" data-editable="true" contenteditable="true">两者不冲突，同一台机器上可以并存，根据任务切换</p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 8: INSTALL OPEnCODE
+     =========================================== -->
+<section class="slide">
+    <div class="geo-line" style="bottom:clamp(3rem,6vw,6rem);right:clamp(2rem,4vw,4rem);width:clamp(40px,8vw,100px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 3 · 安装</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">OpenCode</h2>
+        <div class="code-block reveal-d3" style="margin-bottom:clamp(0.5rem,1vw,1rem);">npm install -g opencode-ai</div>
+        <p class="body-text reveal-d4" style="margin-bottom:clamp(0.3rem,0.6vw,0.6rem);" data-editable="true" contenteditable="true">验证 &amp; 配置：</p>
+        <div class="code-block reveal-d4" style="margin-bottom:clamp(0.75rem,1.5vw,2rem);">opencode --version
+opencode config set provider anthropic
+opencode config set ANTHROPIC_API_KEY sk-...
+
+# 或直接用内置免费模型（零配置）
+opencode</div>
+        <p class="body-text reveal-d5" style="font-size:var(--small-size);" data-editable="true" contenteditable="true">快速上手：<code>opencode run "把这个 CSV 转成 JSON"</code></p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 9: INSTALL CLAUDE CODE
+     =========================================== -->
+<section class="slide">
+    <div class="geo-circle" style="top:-8%;left:-3%;width:clamp(80px,15vw,180px);height:clamp(80px,15vw,180px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 3 · 安装</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">Claude Code</h2>
+        <p class="body-text reveal-d3" style="margin-bottom:clamp(0.3rem,0.6vw,0.6rem);" data-editable="true" contenteditable="true">前置条件：Node.js 18+</p>
+        <div class="code-block reveal-d3" style="margin-bottom:clamp(0.75rem,1.5vw,2rem);">npm install -g @anthropic-ai/claude-code
+
+# 验证
+claude --version
+
+# 登录（需要 API Key 或 Claude Pro）
+claude auth login</div>
+        <div class="border-box reveal-d4" style="max-width:min(85vw,500px);margin-bottom:clamp(0.5rem,1vw,1rem);">
+            <span style="font-weight:600;">免登录用第三方模型：</span><br>
+            设置环境变量 <code>ANTHROPIC_BASE_URL</code> 和 <code>ANTHROPIC_API_KEY</code> 即可指向任意兼容 API
+        </div>
+        <p class="body-text reveal-d5" style="font-size:var(--small-size);" data-editable="true" contenteditable="true">快速上手：<code>claude "分析这个目录的结构"</code></p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 10: 4 SCENARIOS
+     =========================================== -->
+<section class="slide">
+    <div class="geo-line" style="top:clamp(2rem,5vw,5rem);left:clamp(1.5rem,3vw,3rem);width:clamp(30px,5vw,60px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 4 · 典型场景</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">拿 CLI 工具做什么？</h2>
+        <div class="s-grid reveal-d3">
+            <div class="s-card">
+                <div class="s-num">01</div>
+                <div class="s-title" data-editable="true" contenteditable="true">写探索报告</div>
+                <div class="s-desc" data-editable="true" contenteditable="true">读取数据集，分析后生成 markdown 报告</div>
+            </div>
+            <div class="s-card">
+                <div class="s-num">02</div>
+                <div class="s-title" data-editable="true" contenteditable="true">写 HTML / CLI 小工具</div>
+                <div class="s-desc" data-editable="true" contenteditable="true">搭建数据看板、命令行工具</div>
+            </div>
+            <div class="s-card">
+                <div class="s-num">03</div>
+                <div class="s-title" data-editable="true" contenteditable="true">数据处理</div>
+                <div class="s-desc" data-editable="true" contenteditable="true">合并表格、过滤记录、排序输出 CSV/XLSX</div>
+            </div>
+            <div class="s-card">
+                <div class="s-num">04</div>
+                <div class="s-title" data-editable="true" contenteditable="true">生成交付物</div>
+                <div class="s-desc" data-editable="true" contenteditable="true">生成Excel报表/Slide Deck/PPTX</div>
+            </div>
+        </div>
+        <p class="body-text reveal-d5" style="font-size:var(--small-size);color:var(--text-muted);margin-top:clamp(0.5rem,1vw,1rem);" data-editable="true" contenteditable="true">
+            用自然语言描述，AI agent 自动执行
+        </p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 11: TIPS
+     =========================================== -->
+<section class="slide">
+    <div class="geo-circle" style="top:clamp(-3rem,2vw,1rem);right:clamp(2rem,6vw,8rem);width:clamp(50px,8vw,100px);height:clamp(50px,8vw,100px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">实用技巧</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">用好 AI 工具</h2>
+        <table class="compact-table" style="margin-bottom:clamp(0.75rem,1.5vw,2rem);">
+            <tbody><tr class="reveal-d2"><td data-editable="true" contenteditable="true">解释命令</td><td data-editable="true" contenteditable="true">"这个 <code>rm</code> 会删除哪些文件？安全吗？"</td></tr>
+            <tr class="reveal-d3"><td data-editable="true" contenteditable="true">逐步执行</td><td data-editable="true" contenteditable="true">"一步一步来，每步之前问我确认"</td></tr>
+            <tr class="reveal-d4"><td data-editable="true" contenteditable="true">保存对话</td><td data-editable="true" contenteditable="true">"把分析过程保存到 <code>analysis_log.md</code>"</td></tr>
+            <tr class="reveal-d5"><td data-editable="true" contenteditable="true">导出结果</td><td data-editable="true" contenteditable="true">"把统计结果导出为 Excel 格式"</td></tr>
+        </tbody></table>
+        <div class="border-box reveal-d6" style="max-width:min(85vw,550px);">
+            <span style="font-weight:600;">安全须知：</span>检查 AI 命令再执行 · 先小样本测试 · 不暴露密钥 · 用好 .gitignore · 了解 rm/sudo
+        </div>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 12: CLOSING
+     =========================================== -->
+<section class="slide">
+    <div class="geo-line" style="top:45%;left:clamp(1.5rem,3vw,3rem);width:clamp(40px,6vw,80px);"></div>
+    <div class="geo-dot" style="top:45%;left:calc(clamp(1.5rem,3vw,3rem) + clamp(40px,6vw,80px) + clamp(0.5rem,1vw,1rem));width:clamp(6px,0.8vw,10px);height:clamp(6px,0.8vw,10px);"></div>
+    <div class="slide-content" style="align-items:center;text-align:center;">
+        <h1 class="main-title reveal-d2" style="margin-bottom:clamp(1rem,2vw,3rem);" data-editable="true" contenteditable="true">现在开始</h1>
+        <p class="subtitle reveal-d3" style="max-width:min(75vw,500px);margin-bottom:clamp(0.5rem,1vw,1rem);" data-editable="true" contenteditable="true">
+            选一个工具装上去
+        </p>
+        <p class="subtitle reveal-d4" style="max-width:min(75vw,500px);margin-bottom:clamp(1.5rem,3vw,4rem);" data-editable="true" contenteditable="true">
+            打开终端，用自然语言描述你想做的事
+        </p>
+        <div class="geo-line reveal-d5" style="width:clamp(30px,5vw,60px);margin:0 auto;"></div>
+        <p class="body-text reveal-d6" style="margin-top:clamp(1.5rem,3vw,3rem);font-size:calc(var(--body-size) * 1.1);font-weight:500;color:var(--text-primary);" data-editable="true" contenteditable="true">
+            CLI 不是技术选择，而是效率选择。
+        </p>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 13: GLOSSARY & RESOURCES
+     =========================================== -->
+<section class="slide">
+    <div class="geo-dot" style="bottom:clamp(3rem,5vw,5rem);right:clamp(3rem,5vw,5rem);width:clamp(12px,1.5vw,20px);height:clamp(12px,1.5vw,20px);"></div>
+    <div class="geo-line" style="top:50%;left:clamp(1.5rem,3vw,3rem);width:clamp(40px,6vw,80px);"></div>
+    <div class="slide-content">
+        <p class="section-label reveal-d1" data-editable="true" contenteditable="true">附录</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(0.75rem,1.5vw,2rem);" data-editable="true" contenteditable="true">术语 &amp; 资源</h2>
+        <div class="two-col">
+            <div class="col">
+                <table class="compact-table">
+                    <tbody><tr class="reveal-d2"><td data-editable="true" contenteditable="true">CLI</td><td data-editable="true" contenteditable="true">Command Line Interface</td></tr>
+                    <tr class="reveal-d3"><td data-editable="true" contenteditable="true">Terminal</td><td data-editable="true" contenteditable="true">终端，CLI 的"窗口"</td></tr>
+                    <tr class="reveal-d3"><td data-editable="true" contenteditable="true">Shell</td><td data-editable="true" contenteditable="true">命令解释器</td></tr>
+                    <tr class="reveal-d4"><td data-editable="true" contenteditable="true">TUI</td><td data-editable="true" contenteditable="true">终端界面工具</td></tr>
+                    <tr class="reveal-d4"><td data-editable="true" contenteditable="true">AI Agent</td><td data-editable="true" contenteditable="true">能自主执行任务的 AI</td></tr>
+                    <tr class="reveal-d5"><td data-editable="true" contenteditable="true">MCP</td><td data-editable="true" contenteditable="true">AI 工具标准协议</td></tr>
+                </tbody></table>
+            </div>
+            <div class="col reveal-d6" style="background:rgba(255,255,255,0.3);border:1px solid var(--accent-line);border-radius:4px;padding:clamp(0.5rem,1vw,1rem);font-size:var(--small-size);line-height:2;">
+                <strong>资源</strong><br>
+                <a href="https://opencode.ai" style="color:var(--text-primary);">opencode.ai</a><br>
+                <a href="https://docs.anthropic.com/en/docs/claude-code/overview" style="color:var(--text-primary);">Claude Code 文档</a><br>
+                <a href="https://www.warp.dev" style="color:var(--text-primary);">warp.dev</a><br>
+                 <a href="https://github.com/huandzh/ai_tools_intros" style="color:var(--text-primary);">GitHub 仓库</a><br><br>
+                <strong>安装命令</strong><br>
+                <code style="font-size:clamp(0.5rem,0.75vw,0.65rem);">winget install Warp.Warp</code><br>
+                <code style="font-size:clamp(0.5rem,0.75vw,0.65rem);">npm install -g opencode-ai</code><br>
+                <code style="font-size:clamp(0.5rem,0.75vw,0.65rem);">npm install -g @anthropic-ai/claude-code</code>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===========================================
+     SLIDE 14: APPENDIX — 下期预告
+     =========================================== -->
+<section class="slide visible">
+    <div class="geo-line" style="top:clamp(3rem,5vw,5rem);right:clamp(2rem,4vw,4rem);width:clamp(30px,5vw,60px);"></div>
+    <div class="slide-content" style="align-items:center;text-align:center;justify-content:center;">
+        <p class="section-label reveal-d1" style="margin-bottom:clamp(0.5rem,1vw,1rem);" data-editable="true" contenteditable="true">下期预告</p>
+        <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(1.5rem,3vw,4rem);max-width:min(80vw,600px);" data-editable="true" contenteditable="true">
+            安全迭代、多开并行
+        </h2>
+        <div class="reveal-d3" style="display:flex;flex-direction:column;gap:clamp(0.75rem,1.5vw,2rem);align-items:center;">
+            <p class="body-text" style="font-size:clamp(1rem,2vw,1.6rem);" data-editable="true" contenteditable="true">🧠 如何保存进度（checkpoint）？</p>
+            <p class="body-text" style="font-size:clamp(1rem,2vw,1.6rem);" data-editable="true" contenteditable="true">↩️ 如何撤销错误的操作（undo）？</p>
+            <p class="body-text" style="font-size:clamp(1rem,2vw,1.6rem);" data-editable="true" contenteditable="true">⚡ 如何同时跑多个独立会话而不写乱文件（parallel session）？</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===========================================
+     PRESENTATION CONTROLLER
+     =========================================== -->
+<script>
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.btn = document.getElementById('editToggle');
+        this.exportBtn = document.getElementById('editExport');
+        this.toast = document.getElementById('saveToast');
+        this.textSelectors = 'h1, h2, h3, h4, p, li, td, th, .section-label, .main-title, .subtitle, .body-text, .s-title, .s-desc, .tag, .compact-table td, .dense-table td';
+        this.markEditable();
+        this.setupToggle();
+        this.setupExport();
+        this.setupKeyboard();
+        this.restoreSaved();
+    }
+    markEditable() {
+        document.querySelectorAll(this.textSelectors).forEach(el => {
+            el.setAttribute('data-editable', 'true');
+        });
+    }
+    setupToggle() {
+        this.btn.addEventListener('click', () => this.toggle());
+    }
+    setupExport() {
+        this.exportBtn.addEventListener('click', () => this.exportHTML());
+    }
+    setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'e' || e.key === 'E') {
+                if (!e.ctrlKey && !e.metaKey) { this.toggle(); e.preventDefault(); }
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault(); this.save();
+            }
+        });
+    }
+    toggle() {
+        this.isActive = !this.isActive;
+        this.btn.classList.toggle('is-active', this.isActive);
+        document.body.classList.toggle('edit-mode', this.isActive);
+        this.btn.textContent = this.isActive ? '退出编辑' : '编辑';
+        if (this.isActive) this.enableEditing();
+        else this.disableEditing();
+    }
+    enableEditing() {
+        document.querySelectorAll(this.textSelectors).forEach(el => {
+            if (!el.hasAttribute('contenteditable')) {
+                el.setAttribute('contenteditable', 'true');
+                el.setAttribute('data-editable', 'true');
+            }
+        });
+    }
+    disableEditing() {
+        document.querySelectorAll('[contenteditable]').forEach(el => {
+            el.removeAttribute('contenteditable');
+        });
+    }
+    save() {
+        const data = {};
+        document.querySelectorAll('[data-editable]').forEach(el => {
+            const id = this.getElementId(el);
+            data[id] = el.innerHTML;
+        });
+        localStorage.setItem('agentCliIntroEdits', JSON.stringify(data));
+        this.showToast('已保存');
+    }
+    restoreSaved() {
+        const saved = localStorage.getItem('agentCliIntroEdits');
+        if (!saved) return;
+        try {
+            const data = JSON.parse(saved);
+            document.querySelectorAll('[data-editable]').forEach(el => {
+                const id = this.getElementId(el);
+                if (data[id]) el.innerHTML = data[id];
+            });
+        } catch {}
+    }
+    getElementId(el) {
+        const slide = el.closest('.slide');
+        const slideIdx = slide ? Array.from(document.querySelectorAll('.slide')).indexOf(slide) : -1;
+        const tag = el.tagName.toLowerCase();
+        const text = el.textContent.trim().slice(0, 20);
+        return `s${slideIdx}_${tag}_${text}`;
+    }
+    showToast(msg) {
+        this.toast.textContent = msg;
+        this.toast.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => this.toast.classList.remove('show'), 1500);
+    }
+    exportHTML() {
+        const html = document.documentElement.outerHTML;
+        const blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'agent-cli-intro.html';
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+        this.showToast('已导出');
+    }
+}
+
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.dots = document.getElementById('navDots');
+        this.progressBar = document.getElementById('progressBar');
+        this.currentIndex = 0;
+        this.isScrolling = false;
+        this.setupNavDots();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.updateSlide(0);
+    }
+    setupNavDots() {
+        this.slides.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot';
+            dot.addEventListener('click', () => this.goToSlide(i));
+            this.dots.appendChild(dot);
+        });
+    }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); this.next(); }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); this.prev(); }
+        });
+    }
+    setupWheelNav() {
+        let last = 0;
+        window.addEventListener('wheel', (e) => {
+            const now = Date.now();
+            if (now - last < 500) return;
+            last = now;
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        let sy = 0;
+        document.addEventListener('touchstart', (e) => { sy = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const dy = sy - e.changedTouches[0].clientY;
+            if (Math.abs(dy) > 50) dy > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+    goToSlide(i) {
+        if (i < 0 || i >= this.slides.length) return;
+        this.currentIndex = i;
+        this.slides[i].scrollIntoView({ behavior: 'smooth' });
+        this.updateSlide(i);
+    }
+    next() { this.goToSlide(this.currentIndex + 1); }
+    prev() { this.goToSlide(this.currentIndex - 1); }
+    updateSlide(i) {
+        this.slides.forEach((s, idx) => s.classList.toggle('visible', idx === i));
+        document.querySelectorAll('.nav-dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
+        this.progressBar.style.width = ((i + 1) / this.slides.length) * 100 + '%';
+    }
+}
+new SlidePresentation();
+new InlineEditor();
+</script>
+
+</body></html>
