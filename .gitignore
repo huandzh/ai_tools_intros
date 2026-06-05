@@ -1,6 +1,7 @@
 # tool / temp
 .temp/*
 .opencode/*
+.worktree/*
 
 # OS
 Thumbs.db
