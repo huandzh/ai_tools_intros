@@ -385,8 +385,8 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
         <p class="section-label reveal-d1" data-editable="true" contenteditable="true">Part 1</p>
         <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(1rem,2.5vw,3rem);" data-editable="true" contenteditable="true">为什么要用 CLI？</h2>
         <ul class="editorial-list">
-            <li class="reveal-d2" data-editable="true" contenteditable="true"><strong>AI 迭代快，CLI 是供给侧最合理的选择</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">GPT / Claude 每次更新，新能力先落在 CLI 上，GUI 要等数月</span></li>
-            <li class="reveal-d3" data-editable="true" contenteditable="true"><strong>人输出的带宽有限</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">语言和图像的信息密度 &gt; 鼠标点击。连续操作步骤很难成为 AI agent 的有效输入</span></li>
+            <li class="reveal-d2" data-editable="true" contenteditable="true"><strong>AI 高速迭代，CLI 是供给侧青睐的选择</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">模型厂AI 应用更新，往往先推送到CLI上</span></li>
+            <li class="reveal-d3" data-editable="true" contenteditable="true"><strong>人输出的带宽有限</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">语言和画图的信息密度 &gt; 鼠标点击。连续操作GUI很难成为 AI agent 的有效输入</span></li>
             <li class="reveal-d4" data-editable="true" contenteditable="true"><strong>（玩笑）</strong><br><span style="color:var(--text-secondary);font-size:var(--body-size);">等 AI 再进化一轮，UI 又回到图形界面——人只需要点点点，然后背锅</span></li>
         </ul>
         <div class="pull-quote reveal-d5" style="margin-top:clamp(0.75rem,1.5vw,2rem);font-size:calc(var(--body-size) * 1.1);">
@@ -578,7 +578,7 @@ body { font-family: var(--font-body); color: var(--text-primary); background: va
                 <h3 data-editable="true" contenteditable="true">Claude Code</h3>
                 <p data-editable="true" contenteditable="true">Anthropic 官方出品的 agent</p>
                 <p data-editable="true" contenteditable="true">最强 Claude 模型直接调用</p>
-                <p data-editable="true" contenteditable="true">闭源，需订阅或 API 密钥</p>
+                <p data-editable="true" contenteditable="true">闭源，需订阅或 API 密钥（也支持符合Claude格式的第三方模型）</p>
             </div>
         </div>
         <p class="body-text reveal-d5" style="margin-top:clamp(0.75rem,1.5vw,2rem);font-size:var(--body-size);" data-editable="true" contenteditable="true">两者不冲突，同一台机器上可以并存，根据任务切换</p>
@@ -651,16 +651,16 @@ claude auth login</div>
             <div class="s-card">
                 <div class="s-num">03</div>
                 <div class="s-title" data-editable="true" contenteditable="true">数据处理</div>
-                <div class="s-desc" data-editable="true" contenteditable="true">合并 JSON、过滤记录、排序输出 CSV</div>
+                <div class="s-desc" data-editable="true" contenteditable="true">合并表格、过滤记录、排序输出 CSV/XLSX</div>
             </div>
             <div class="s-card">
                 <div class="s-num">04</div>
                 <div class="s-title" data-editable="true" contenteditable="true">生成交付物</div>
-                <div class="s-desc" data-editable="true" contenteditable="true">Excel 报表 + 摘要 PPT 一键生成</div>
+                <div class="s-desc" data-editable="true" contenteditable="true">生成Excel报表/Slide Deck/PPTX</div>
             </div>
         </div>
         <p class="body-text reveal-d5" style="font-size:var(--small-size);color:var(--text-muted);margin-top:clamp(0.5rem,1vw,1rem);" data-editable="true" contenteditable="true">
-            全部用自然语言描述，AI agent 自动执行
+            用自然语言描述，AI agent 自动执行
         </p>
     </div>
 </section>
@@ -749,7 +749,7 @@ claude auth login</div>
     <div class="slide-content" style="align-items:center;text-align:center;justify-content:center;">
         <p class="section-label reveal-d1" style="margin-bottom:clamp(0.5rem,1vw,1rem);" data-editable="true" contenteditable="true">下期预告</p>
         <h2 class="main-title reveal-d2" style="font-size:var(--h2-size);margin-bottom:clamp(1.5rem,3vw,4rem);max-width:min(80vw,600px);" data-editable="true" contenteditable="true">
-            不止于跑一次命令
+            安全迭代、多开并行
         </h2>
         <div class="reveal-d3" style="display:flex;flex-direction:column;gap:clamp(0.75rem,1.5vw,2rem);align-items:center;">
             <p class="body-text" style="font-size:clamp(1rem,2vw,1.6rem);" data-editable="true" contenteditable="true">🧠 如何保存进度（checkpoint）？</p>
