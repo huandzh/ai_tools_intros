@@ -1,0 +1,21 @@
+# tool / temp
+.temp/*
+.opencode/*
+
+# OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+
+# misc
+node_modules/
+*.log
