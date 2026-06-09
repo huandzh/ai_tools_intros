@@ -24,7 +24,19 @@ agent_clis/         # intro series root
 
 ## Creating New Content
 
+See `harness/workflow.md` for the full Plan → Draft → Review → Deck → Deploy pipeline.
+
 1. Write plan in `.plans/<name>.md`.
 2. Execute via OpenCode to produce doc in `agent_clis/workspace/`.
 3. Move the final deliverable to `agent_clis/` root.
 4. Keep docs factual and citation-based (source URLs + fetch timestamps).
+5. Archive completed plans via `archive-plan` skill → `.plans/archived/`.
+
+## Workflow Guides
+
+Content creation workflows and reference docs live in `harness/`:
+
+| Doc | Description |
+|-----|-------------|
+| `harness/workflow.md` | End-to-end Draft → Deck → Deploy pipeline |
+| `harness/README.md` | Overview and index |
