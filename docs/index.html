@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI 工具 Intros — Claude Code vs OpenCode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700,800&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    background: #0a0f1c; color: #fff; font-family: 'Satoshi', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    position: relative; overflow-x: auto;
+}
+body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+        linear-gradient(rgba(0,255,204,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,204,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+.glow { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+.glow-1 { width: 55vw; height: 55vw; top: -25vw; left: -15vw; background: rgba(0,255,204,0.08); }
+.glow-2 { width: 45vw; height: 45vw; bottom: -20vw; right: -12vw; background: rgba(255,0,170,0.06); }
+.content {
+    position: relative; z-index: 1; flex: 1; width: 100%; max-width: 700px;
+    display: flex; flex-direction: column;
+    padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+}
+.badge {
+    display: inline-block; padding: 0.35rem 1.2rem;
+    border: 1px solid rgba(0,255,204,0.3); color: #00ffcc;
+    font-size: clamp(0.55rem, 0.85vw, 0.7rem); letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 1rem; font-weight: 500; align-self: flex-start;
+}
+.display {
+    font-family: 'Clash Display', sans-serif; font-weight: 800;
+    font-size: clamp(2rem, 7vw, 4rem); line-height: 1.05; margin-bottom: 2rem;
+}
+.display .accent { color: #00ffcc; }
+.section { margin-bottom: 2.5rem; }
+.section-title {
+    font-family: 'Clash Display', sans-serif; font-weight: 600;
+    font-size: clamp(1rem, 2vw, 1.4rem); margin-bottom: 0.75rem;
+    color: rgba(255,255,255,0.7); letter-spacing: 0.03em;
+}
+.desc {
+    font-size: clamp(0.8rem, 1.2vw, 1rem); color: rgba(255,255,255,0.55);
+    line-height: 1.7; max-width: 36em;
+}
+.deck-list { display: flex; flex-direction: column; gap: 1rem; }
+.deck-card {
+    display: block; text-decoration: none; color: inherit;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    padding: clamp(1rem, 2vw, 1.5rem);
+    transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+.deck-card:hover {
+    background: rgba(0,255,204,0.04); border-color: rgba(0,255,204,0.15);
+    transform: translateX(4px);
+}
+.deck-card-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+}
+.deck-title {
+    font-family: 'Clash Display', sans-serif; font-weight: 700;
+    font-size: clamp(1rem, 1.5vw, 1.2rem); color: #fff;
+}
+.deck-arrow { font-size: 1.2rem; color: #00ffcc; transition: transform 0.25s; }
+.deck-card:hover .deck-arrow { transform: translateX(4px); }
+.deck-desc {
+    font-size: clamp(0.75rem, 1vw, 0.9rem); color: rgba(255,255,255,0.45);
+    margin-top: 0.5rem; line-height: 1.5;
+}
+.deck-tags { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.tag {
+    display: inline-block; padding: 0.2rem 0.7rem;
+    font-size: clamp(0.55rem, 0.75vw, 0.65rem); font-weight: 500;
+    background: rgba(0,255,204,0.08); color: #00ffcc;
+    letter-spacing: 0.05em;
+}
+.footer {
+    position: relative; z-index: 1; text-align: center;
+    padding: clamp(1rem, 2vw, 2rem);
+    font-size: clamp(0.55rem, 0.8vw, 0.7rem); color: rgba(255,255,255,0.2);
+    letter-spacing: 0.05em; width: 100%;
+}
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="content">
+    <div class="badge">✦ 演示资源</div>
+    <h1 class="display">AI 工具 <span class="accent">Intros</span></h1>
+
+    <section class="section">
+        <h2 class="section-title">演讲演示资源</h2>
+        <p class="desc">本系列 Deck 内容配合现场演示介绍 AI 工具（如 Claude Code / OpenCode 等）的使用方法、工作流对比与入门技巧。</p>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">可用 Deck</h2>
+        <div class="deck-list">
+            <a class="deck-card" href="decks/agent-cli-intro.html">
+                <div class="deck-card-header">
+                    <span class="deck-title">Agent CLI 工具入门</span>
+                    <span class="deck-arrow">→</span>
+                </div>
+                <p class="deck-desc">Claude Code vs OpenCode 功能对比与工作流演示 — 面向0基础入门受众</p>
+                <div class="deck-tags">
+                    <span class="tag">教程</span>
+                    <span class="tag">入门</span>
+                </div>
+            </a>
+        </div>
+    </section>
+</div>
+<div class="footer">Built with OpenCode · 2026</div>
+</body>
+</html>
