@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安装 OpenCode — Windows 安装指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (TERMINAL GREEN)
+   =========================================== */
+:root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-terminal: #010409;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --accent-green: #39d353;
+    --accent-green-dim: rgba(57, 211, 83, 0.15);
+    --accent-green-glow: rgba(57, 211, 83, 0.25);
+    --border-color: #30363d;
+    --font-display: 'JetBrains Mono', monospace;
+    --font-body: 'JetBrains Mono', monospace;
+    --title-size: clamp(1.5rem, 5vw, 4rem);
+    --h2-size: clamp(1.1rem, 3vw, 2.2rem);
+    --h3-size: clamp(0.9rem, 2vw, 1.5rem);
+    --body-size: clamp(0.7rem, 1.2vw, 1rem);
+    --code-size: clamp(0.6rem, 1vw, 0.85rem);
+    --small-size: clamp(0.55rem, 0.8vw, 0.7rem);
+    --slide-padding: clamp(1rem, 4vw, 4rem);
+    --content-gap: clamp(0.5rem, 2vw, 2rem);
+    --element-gap: clamp(0.25rem, 1vw, 1rem);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-normal: 0.6s;
+}
+
+/* ===========================================
+   BASE STYLES
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   VIEWPORT FITTING: MANDATORY BASE STYLES
+   =========================================== */
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+
+html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+
+.slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--slide-padding);
+}
+
+:root {
+    --title-size: clamp(1.5rem, 5vw, 4rem);
+    --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+    --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+    --small-size: clamp(0.65rem, 1vw, 0.875rem);
+    --slide-padding: clamp(1rem, 4vw, 4rem);
+    --content-gap: clamp(0.5rem, 2vw, 2rem);
+    --element-gap: clamp(0.25rem, 1vw, 1rem);
+}
+
+.card, .container, .content-box {
+    max-width: min(90vw, 1000px);
+    max-height: min(80vh, 700px);
+}
+
+.feature-list, .bullet-list {
+    gap: clamp(0.4rem, 1vh, 1rem);
+}
+
+.feature-list li, .bullet-list li {
+    font-size: var(--body-size);
+    line-height: 1.4;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+img, .image-container {
+    max-width: 100%;
+    max-height: min(50vh, 400px);
+    object-fit: contain;
+}
+
+@media (max-height: 700px) {
+    :root {
+        --slide-padding: clamp(0.75rem, 3vw, 2rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+        --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+        --h2-size: clamp(1rem, 3vw, 1.75rem);
+    }
+}
+
+@media (max-height: 600px) {
+    :root {
+        --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+        --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+        --title-size: clamp(1.1rem, 4vw, 2rem);
+        --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    }
+    .nav-dots, .keyboard-hint, .decorative {
+        display: none;
+    }
+}
+
+@media (max-height: 500px) {
+    :root {
+        --slide-padding: clamp(0.4rem, 2vw, 1rem);
+        --title-size: clamp(1rem, 3.5vw, 1.5rem);
+        --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+        --body-size: clamp(0.65rem, 1vw, 0.85rem);
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --title-size: clamp(1.25rem, 7vw, 2.5rem);
+    }
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* ===========================================
+   TERMINAL GREEN — THEME STYLES
+   =========================================== */
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+}
+
+.scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.08) 2px,
+        rgba(0, 0, 0, 0.08) 4px
+    );
+}
+
+.cursor-blink {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    background: var(--accent-green);
+    margin-left: 0.15em;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.prompt-symbol {
+    color: var(--accent-green);
+    font-weight: 700;
+}
+
+.title-slide {
+    background: var(--bg-terminal);
+    position: relative;
+    overflow: hidden;
+}
+
+.title-slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent-green);
+    box-shadow: 0 0 20px var(--accent-green-glow);
+}
+
+.title-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 30% 80%, rgba(57, 211, 83, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 20%, rgba(57, 211, 83, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.title-badge {
+    display: inline-block;
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--accent-green);
+    color: var(--accent-green);
+    font-size: var(--small-size);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-display);
+}
+
+.title-main {
+    font-family: var(--font-display);
+    font-size: var(--title-size);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+}
+
+.title-main .green {
+    color: var(--accent-green);
+}
+
+.title-sub {
+    font-size: var(--body-size);
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 28em;
+}
+
+/* Content slides */
+.content-slide {
+    background: var(--bg-primary);
+}
+
+.slide-number {
+    position: absolute;
+    bottom: var(--slide-padding);
+    right: var(--slide-padding);
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    opacity: 0.5;
+}
+
+.slide-label {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    font-size: var(--small-size);
+    color: var(--accent-green);
+    border: 1px solid var(--accent-green);
+    margin-bottom: var(--element-gap);
+    font-family: var(--font-display);
+}
+
+.slide h2 {
+    font-family: var(--font-display);
+    font-size: var(--h2-size);
+    font-weight: 700;
+    margin-bottom: var(--content-gap);
+    color: var(--text-primary);
+}
+
+.slide h3 {
+    font-family: var(--font-display);
+    font-size: var(--h3-size);
+    font-weight: 500;
+    margin-bottom: calc(var(--element-gap) * 0.5);
+    color: var(--accent-green);
+}
+
+.terminal-block {
+    background: var(--bg-terminal);
+    border: 1px solid var(--border-color);
+    padding: clamp(0.5rem, 1.5vw, 1.25rem);
+    font-family: var(--font-display);
+    font-size: var(--code-size);
+    line-height: 1.6;
+    overflow-x: auto;
+    max-height: min(50vh, 400px);
+}
+
+.terminal-block .line {
+    white-space: nowrap;
+}
+
+.terminal-block .comment {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.step-cards {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.4rem, 1vh, 0.75rem);
+}
+
+.step-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: clamp(0.5rem, 1.5vw, 1rem);
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+.step-num {
+    flex-shrink: 0;
+    width: clamp(1.5rem, 2.5vw, 2rem);
+    height: clamp(1.5rem, 2.5vw, 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-green-dim);
+    color: var(--accent-green);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--small-size);
+}
+
+.step-text {
+    font-size: var(--body-size);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.step-text strong {
+    color: var(--text-primary);
+}
+
+.bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.3rem, 0.8vh, 0.6rem);
+}
+
+.bullet-list li {
+    font-size: var(--body-size);
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding-left: 1.2em;
+    position: relative;
+}
+
+.bullet-list li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: var(--accent-green);
+    font-weight: 700;
+}
+
+/* Resource links */
+.resource-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.3rem, 0.8vh, 0.6rem);
+}
+
+.resource-list li {
+    font-size: var(--body-size);
+    line-height: 1.5;
+}
+
+.resource-list a {
+    color: var(--accent-green);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--duration-normal);
+}
+
+.resource-list a:hover {
+    border-bottom-color: var(--accent-green);
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+}
+
+.slide.visible .reveal {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal:nth-child(1) { transition-delay: 0.1s; }
+.reveal:nth-child(2) { transition-delay: 0.2s; }
+.reveal:nth-child(3) { transition-delay: 0.3s; }
+.reveal:nth-child(4) { transition-delay: 0.4s; }
+.reveal:nth-child(5) { transition-delay: 0.5s; }
+.reveal:nth-child(6) { transition-delay: 0.6s; }
+
+/* ===========================================
+   PROGRESS BAR
+   =========================================== */
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent-green);
+    z-index: 10000;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px var(--accent-green-glow);
+}
+
+/* ===========================================
+   NAVIGATION DOTS
+   =========================================== */
+.nav-dots {
+    position: fixed;
+    right: clamp(0.5rem, 1.5vw, 1.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.3rem, 0.6vw, 0.5rem);
+}
+
+.nav-dot {
+    width: clamp(6px, 0.6vw, 10px);
+    height: clamp(6px, 0.6vw, 10px);
+    border-radius: 50%;
+    background: var(--border-color);
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+    border: none;
+    padding: 0;
+}
+
+.nav-dot.active {
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green-glow);
+    transform: scale(1.3);
+}
+
+/* ===========================================
+   KEYBOARD HINT
+   =========================================== */
+.keyboard-hint {
+    position: fixed;
+    bottom: clamp(0.5rem, 1.5vw, 1rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9998;
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+    opacity: 0.4;
+    font-family: var(--font-display);
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+/* ===========================================
+   INLINE EDITING (Opt-In)
+   =========================================== */
+.edit-hotzone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 80px;
+    z-index: 10000;
+    cursor: pointer;
+}
+
+.edit-toggle {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10001;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--accent-green);
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.edit-toggle.show,
+.edit-toggle.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#editorToolbar {
+    position: fixed;
+    top: 50px;
+    left: 8px;
+    z-index: 10001;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: 8px;
+    border-radius: 4px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#editorToolbar.visible {
+    display: flex;
+}
+
+#editorToolbar button {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 4px 12px;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: var(--small-size);
+    border-radius: 2px;
+    transition: background 0.2s;
+}
+
+#editorToolbar button:hover {
+    background: var(--accent-green-dim);
+    color: var(--accent-green);
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="progress-bar" id="progressBar"></div>
+<nav class="nav-dots" id="navDots"></nav>
+<div class="keyboard-hint">← → 方向键导航 · E 编辑</div>
+
+<!-- =========================================
+     INLINE EDITING — Hotzone + Toolbar
+     ========================================= -->
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="编辑模式 (E)">✏️</button>
+<div id="editorToolbar">
+    <button onclick="editor.save()">💾 保存</button>
+    <button onclick="editor.exportFile()">📥 导出</button>
+    <button onclick="editor.toggleEditMode()">🔒 退出编辑</button>
+</div>
+
+<!-- =========================================
+     SLIDE 1 — TITLE
+     ========================================= -->
+<section class="slide title-slide visible">
+    <div class="slide-content">
+        <div class="title-badge reveal">✦ 教程</div>
+        <h1 class="title-main reveal">
+            安装 <span class="green">OpenCode</span>
+        </h1>
+        <p class="title-sub reveal">
+            Windows 安装指南 · 3 步从零到运行<br>
+            配合现场演示使用的补充 Deck
+        </p>
+        <div class="reveal" style="margin-top:2rem;">
+            <span class="prompt-symbol">$</span>
+            <span style="color:var(--text-secondary);font-size:var(--code-size);">npm i -g opencode-ai@latest</span>
+            <span class="cursor-blink"></span>
+        </div>
+    </div>
+    <div class="slide-number">01</div>
+</section>
+
+<!-- =========================================
+     SLIDE 2 — OVERVIEW
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">OVERVIEW</div>
+        <h2 class="reveal">安装概览</h2>
+        <div class="step-cards reveal">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-text"><strong>安装前置软件</strong> — 使用 winget 安装 Node.js（管理员 PowerShell）</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-text"><strong>安装 OpenCode</strong> — npm 全局安装 opencode-ai</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-text"><strong>运行 OpenCode</strong> — 进入工作目录，启动交互式 CLI</div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">02</div>
+</section>
+
+<!-- =========================================
+     SLIDE 3 — STEP 1: PREREQUISITES
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">STEP 1</div>
+        <h2 class="reveal">安装前置软件</h2>
+        <h3 class="reveal">Node.js + npm</h3>
+        <ul class="bullet-list reveal" style="margin-bottom:var(--content-gap);">
+            <li>按下 <strong>Win + S</strong>，输入 <code style="color:var(--accent-green)">powershell</code></li>
+            <li>右键 → <strong>以管理员身份运行</strong></li>
+            <li>Windows 10+ 需管理员权限运行 winget</li>
+        </ul>
+        <div class="terminal-block reveal">
+            <div class="line"><span class="comment"># 配置国内镜像源（可选）</span></div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> winget source remove winget</div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> winget source add winget https://mirrors.ustc.edu.cn/winget-source</div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> winget source update</div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> winget install OpenJS.NodeJS</div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> Set-ExecutionPolicy RemoteSigned</div>
+        </div>
+    </div>
+    <div class="slide-number">03</div>
+</section>
+
+<!-- =========================================
+     SLIDE 4 — STEP 2: INSTALL OPENCODE
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">STEP 2</div>
+        <h2 class="reveal">安装 OpenCode</h2>
+        <p class="reveal" style="font-size:var(--body-size);color:var(--text-secondary);line-height:1.6;margin-bottom:var(--content-gap);">
+            使用 npm 全局安装 OpenCode。安装完成后重启终端。
+        </p>
+        <div class="terminal-block reveal" style="margin-bottom:var(--content-gap);">
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> npm i -g opencode-ai@latest</div>
+            <div class="line" style="color:var(--text-secondary);margin-top:0.5rem;">&nbsp;&nbsp;&nbsp;✓ 安装完成</div>
+        </div>
+        <h3 class="reveal">验证安装</h3>
+        <div class="terminal-block reveal">
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> opencode --version</div>
+            <div class="line" style="color:var(--accent-green);margin-top:0.5rem;">opencode/x.y.z</div>
+            <div class="line" style="color:var(--text-secondary);">&nbsp;&nbsp;&nbsp;↑ 显示版本号即安装成功</div>
+        </div>
+    </div>
+    <div class="slide-number">04</div>
+</section>
+
+<!-- =========================================
+     SLIDE 5 — STEP 3: RUN OPENCODE
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">STEP 3</div>
+        <h2 class="reveal">运行 OpenCode</h2>
+        <h3 class="reveal">进入工作目录</h3>
+        <div class="terminal-block reveal" style="margin-bottom:var(--content-gap);">
+            <div class="line"><span class="comment"># 普通目录</span></div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> cd G:\Sandbox</div>
+            <div class="line">&nbsp;</div>
+            <div class="line"><span class="comment"># 路径含空格时用引号包裹</span></div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> cd "G:\My Projects\test"</div>
+            <div class="line">&nbsp;</div>
+            <div class="line"><span class="comment"># 查看当前目录</span></div>
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> pwd</div>
+        </div>
+        <h3 class="reveal">启动</h3>
+        <div class="terminal-block reveal">
+            <div class="line"><span class="prompt-symbol">PS&gt;</span> opencode</div>
+            <div class="line" style="color:var(--accent-green);margin-top:0.5rem;">▸ OpenCode 交互式 CLI 已启动</div>
+        </div>
+    </div>
+    <div class="slide-number">05</div>
+</section>
+
+<!-- =========================================
+     SLIDE 6 — TIPS
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">NOTES</div>
+        <h2 class="reveal">注意事项</h2>
+        <ul class="bullet-list reveal">
+            <li><strong>管理员权限</strong> — winget 安装 Node.js 需要在管理员 PowerShell 中运行</li>
+            <li><strong>npm 全局安装</strong> — <code style="color:var(--accent-green)">-g</code> 参数将 OpenCode 安装到系统 PATH，任意目录均可调用</li>
+            <li><strong>首次运行</strong> — OpenCode 会自动初始化配置文件（.opencode/）</li>
+            <li><strong>工作目录</strong> — 建议在项目目录中启动 OpenCode，便于文件交互</li>
+            <li><strong>模块热重载</strong> — 编辑配置后无需重启，OpenCode 自动感知变更</li>
+        </ul>
+    </div>
+    <div class="slide-number">06</div>
+</section>
+
+<!-- =========================================
+     SLIDE 7 — SUMMARY
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">SUMMARY</div>
+        <h2 class="reveal">总结</h2>
+        <div class="step-cards reveal" style="margin-bottom:var(--content-gap);">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-text"><strong>前置</strong> — 管理员 PowerShell 中 winget 安装 Node.js</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-text"><strong>安装</strong> — <code style="color:var(--accent-green)">npm i -g opencode-ai@latest</code></div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-text"><strong>运行</strong> — <code style="color:var(--accent-green)">cd</code> 到项目目录 → <code style="color:var(--accent-green)">opencode</code></div>
+            </div>
+        </div>
+        <p class="reveal" style="font-size:var(--body-size);color:var(--text-secondary);line-height:1.6;">
+            提示：使用 <code style="color:var(--accent-green)">opencode --help</code> 查看所有可用参数。<br>
+            更多信息请访问 <a href="https://opencode.ai" style="color:var(--accent-green)">opencode.ai</a>
+        </p>
+    </div>
+    <div class="slide-number">07</div>
+</section>
+
+<!-- =========================================
+     SLIDE 8 — RESOURCES
+     ========================================= -->
+<section class="slide content-slide">
+    <div class="slide-content">
+        <div class="slide-label reveal">LINKS</div>
+        <h2 class="reveal">参考资源</h2>
+        <ul class="resource-list reveal">
+            <li><a href="https://opencode.ai">opencode.ai</a> — 官网 &amp; 文档</li>
+            <li><a href="https://nodejs.org">nodejs.org</a> — Node.js 下载</li>
+            <li><a href="https://learn.microsoft.com/windows/package-manager/winget/">Microsoft Winget 文档</a> — Windows 包管理器</li>
+            <li><a href="https://docs.anthropic.com/en/docs/claude-code/overview">Claude Code 文档</a> — 对比参考</li>
+        </ul>
+        <p class="reveal" style="font-size:var(--body-size);color:var(--text-secondary);line-height:1.6;margin-top:var(--content-gap);">
+            Built with OpenCode · Terminal Green style
+        </p>
+    </div>
+    <div class="slide-number">08</div>
+</section>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.totalSlides = this.slides.length;
+        this.currentIndex = 0;
+        this.setupIntersectionObserver();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupProgressBar();
+        this.setupNavDots();
+        this.setupInlineEditor();
+    }
+
+    setupIntersectionObserver() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    this.currentIndex = Array.from(this.slides).indexOf(entry.target);
+                    this.updateProgress();
+                    this.updateNavDots();
+                }
+            });
+        }, { threshold: 0.5 });
+
+        this.slides.forEach(slide => observer.observe(slide));
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.getAttribute('contenteditable')) return;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                this.goNext();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                this.goPrev();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                this.goTo(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                this.goTo(this.totalSlides - 1);
+            }
+        });
+    }
+
+    setupTouchNav() {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 50) {
+                dy > 0 ? this.goPrev() : this.goNext();
+            } else if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+                dx > 0 ? this.goPrev() : this.goNext();
+            }
+        }, { passive: true });
+    }
+
+    goNext() {
+        if (this.currentIndex < this.totalSlides - 1) {
+            this.goTo(this.currentIndex + 1);
+        }
+    }
+
+    goPrev() {
+        if (this.currentIndex > 0) {
+            this.goTo(this.currentIndex - 1);
+        }
+    }
+
+    goTo(index) {
+        this.slides[index]?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    setupProgressBar() {
+        this.progressBar = document.getElementById('progressBar');
+    }
+
+    updateProgress() {
+        const pct = ((this.currentIndex + 1) / this.totalSlides) * 100;
+        this.progressBar.style.width = pct + '%';
+    }
+
+    setupNavDots() {
+        const container = document.getElementById('navDots');
+        this.slides.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+            dot.addEventListener('click', () => this.goTo(i));
+            container.appendChild(dot);
+        });
+        this.navDots = container.querySelectorAll('.nav-dot');
+    }
+
+    updateNavDots() {
+        this.navDots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === this.currentIndex);
+        });
+    }
+
+    /* ===========================================
+       INLINE EDITOR
+       =========================================== */
+    setupInlineEditor() {
+        this.editMode = false;
+        this.editToggle = document.getElementById('editToggle');
+        this.editorToolbar = document.getElementById('editorToolbar');
+        this.hotzone = document.getElementById('editHotzone');
+        this.editedElements = new Map();
+
+        const editor = this;
+
+        // Hotzone hover with delay
+        let hideTimeout = null;
+        this.hotzone.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+            if (!editor.editMode) editor.editToggle.classList.add('show');
+        });
+        this.hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!editor.editMode) editor.editToggle.classList.remove('show');
+            }, 400);
+        });
+        this.editToggle.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+        });
+        this.editToggle.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!editor.editMode) editor.editToggle.classList.remove('show');
+            }, 400);
+        });
+
+        // Toggle button click
+        this.editToggle.addEventListener('click', () => this.toggleEditMode());
+        this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+                this.toggleEditMode();
+            }
+        });
+
+        // Ctrl+S save
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                if (this.editMode) {
+                    e.preventDefault();
+                    this.save();
+                }
+            }
+        });
+    }
+
+    toggleEditMode() {
+        this.editMode = !this.editMode;
+        this.editToggle.classList.toggle('active', this.editMode);
+        this.editorToolbar.classList.toggle('visible', this.editMode);
+        if (this.editMode) {
+            this.editToggle.classList.remove('show');
+        }
+        document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .step-text, .slide .terminal-block .line').forEach(el => {
+            if (this.editMode) {
+                if (!el.hasAttribute('contenteditable')) {
+                    el.setAttribute('contenteditable', 'true');
+                    el.style.outline = '1px dashed rgba(57,211,83,0.3)';
+                    el.style.cursor = 'text';
+                }
+            } else {
+                el.removeAttribute('contenteditable');
+                el.style.outline = '';
+                el.style.cursor = '';
+            }
+        });
+    }
+
+    save() {
+        try {
+            const html = document.documentElement.outerHTML;
+            localStorage.setItem('opencode-install-deck', html);
+            this.showToast('已保存到 localStorage');
+        } catch (e) {
+            this.showToast('保存失败: ' + e.message);
+        }
+    }
+
+    exportFile() {
+        try {
+            const html = document.documentElement.outerHTML;
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'install-opencode.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            this.showToast('文件已导出');
+        } catch (e) {
+            this.showToast('导出失败: ' + e.message);
+        }
+    }
+
+    showToast(msg) {
+        let toast = document.getElementById('toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#161b22;color:#39d353;padding:8px 20px;border:1px solid #30363d;font-family:JetBrains Mono,monospace;font-size:14px;z-index:99999;opacity:0;transition:opacity 0.3s';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = '✓ ' + msg;
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+    }
+}
+
+new SlidePresentation();
+</script>
+</body>
+</html>
