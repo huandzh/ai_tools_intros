@@ -2,7 +2,7 @@
 
 A repo of speaker demo material for **agent/coding tool intro series**.
 
-Each subfolder under `agent_clis/` is one series (e.g. `general_clis/` covers Claude Code vs OpenCode; future series for other tools land in their own subfolders).
+Each subfolder under `intros/` is one series (e.g. `agent_clis/` covers agent CLI tools; future series for other tools land in their own subfolders).
 
 ## Conventions
 
@@ -10,15 +10,17 @@ Each subfolder under `agent_clis/` is one series (e.g. `general_clis/` covers Cl
 - Most material created using OpenCode Free models.
 - Content is designed for **speakers** to use alongside live demos.
 - No build, test, lint, or typecheck — pure markdown.
-- Source docs live in `agent_clis/`. Plan files in `.plans/`.
+- Source docs live in `intros/<series>/workspace/`. Plan files in `.plans/`.
 
 ## Directory Layout
 
 ```
-agent_clis/         # intro series root
-  agent-cli-intro.html            # final deliverable (manually edited)
-  workspace/          # source docs, reports, supplementary material
-  misc/               # supplementary scripts
+intros/             # intro series root
+  agent_clis/       # agent CLI tool series
+    agent-cli-intro.html         # final deliverable (manually edited)
+    install-opencode.html        # install guide deck
+    workspace/          # source docs, reports, supplementary material
+    misc/               # supplementary scripts
 .plans/             # implementation plans used during content creation
 ```
 
@@ -27,8 +29,8 @@ agent_clis/         # intro series root
 See `harness/workflow.md` for the full Plan → Draft → Review → Deck → Deploy pipeline.
 
 1. Write plan in `.plans/<name>.md`.
-2. Execute via OpenCode to produce doc in `agent_clis/workspace/`.
-3. Move the final deliverable to `agent_clis/` root.
+2. Execute via OpenCode to produce doc in `intros/<series>/workspace/`.
+3. Move the final deliverable to `intros/<series>/` root.
 4. Keep docs factual and citation-based (source URLs + fetch timestamps).
 5. Archive completed plans via `archive-plan` skill → `.plans/archived/`.
 
